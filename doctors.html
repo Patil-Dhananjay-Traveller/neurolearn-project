@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SLD & ADHD Doctors – NeuroLearn</title>
+  <meta name="description" content="Find certified SLD and ADHD specialists. Book online or clinic consultations with experienced educational psychologists and neurologists.">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/doctors.css">
+</head>
+<body>
+  <div id="navbar-placeholder"></div>
+
+  <div class="page-header">
+    <span class="page-badge">👨‍⚕️ Expert Care</span>
+    <h1 class="page-title">Find SLD & ADHD Specialists</h1>
+    <p class="page-subtitle">Connect with certified experts in learning disabilities and ADHD. Book online or in-clinic consultations.</p>
+  </div>
+
+  <div class="doctors-layout">
+    <!-- Filter Bar -->
+    <div class="doctors-filter">
+      <div class="search-box">
+        <input type="text" id="doctorSearch" placeholder="Search by name, specialization, or city..."
+               oninput="filterDoctors()" style="width:100%;">
+        <span class="search-icon">🔍</span>
+      </div>
+      <div class="filter-chips">
+        <button class="filter-chip active" data-filter="all" onclick="filterBySpec(this, 'all')">All</button>
+        <button class="filter-chip" data-filter="dyslexia" onclick="filterBySpec(this, 'dyslexia')">Dyslexia</button>
+        <button class="filter-chip" data-filter="adhd" onclick="filterBySpec(this, 'adhd')">ADHD</button>
+        <button class="filter-chip" data-filter="child" onclick="filterBySpec(this, 'child')">Child Psychology</button>
+        <button class="filter-chip" data-filter="neuro" onclick="filterBySpec(this, 'neuro')">Neuropsychology</button>
+      </div>
+      <select id="sortDoctors" onchange="sortAndRender()">
+        <option value="rating">Sort by Rating</option>
+        <option value="name">Sort by Name</option>
+        <option value="experience">Sort by Experience</option>
+      </select>
+    </div>
+
+    <!-- Doctors Grid -->
+    <div class="doctors-grid" id="doctorsGrid">
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading doctors...</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/navbar.js"></script>
+  <script src="js/doctors.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SLD Diagnostic Test – NeuroLearn</title>
+  <meta name="description" content="Take our 20-question interactive SLD diagnostic test to discover your cognitive learning profile. Includes timer, scoring, and detailed analysis.">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/test.css">
+</head>
+<body>
+  <div id="navbar-placeholder"></div>
+
+  <!-- START SCREEN -->
+  <div class="test-layout" id="testStart">
+    <div class="test-start">
+      <span class="page-badge">🧪 Cognitive Assessment</span>
+      <h1>SLD Diagnostic Test</h1>
+      <p>
+        Discover your unique learning profile through our interactive assessment. 
+        This test evaluates logical reasoning, memory, reading comprehension, word recognition, and focus.
+      </p>
+
+      <div class="test-info-cards">
+        <div class="test-info-card">
+          <span class="test-info-num">20</span>
+          <span class="test-info-label">Questions</span>
+        </div>
+        <div class="test-info-card">
+          <span class="test-info-num">~15</span>
+          <span class="test-info-label">Minutes</span>
+        </div>
+        <div class="test-info-card">
+          <span class="test-info-num">5</span>
+          <span class="test-info-label">Sections</span>
+        </div>
+        <div class="test-info-card">
+          <span class="test-info-num">Free</span>
+          <span class="test-info-label">Always</span>
+        </div>
+      </div>
+
+      <div style="background:rgba(255,159,10,0.08);border:1px solid rgba(255,159,10,0.2);border-radius:var(--radius-md);padding:20px;max-width:560px;margin:0 auto 32px;text-align:left;">
+        <p style="font-size:0.875rem;color:var(--text-secondary);line-height:1.7;">
+          ⚠️ <strong>Important:</strong> This is an educational awareness tool only. Results are NOT a clinical diagnosis. 
+          If you have concerns about learning disabilities, please consult a qualified professional.
+        </p>
+      </div>
+
+      <div style="background:var(--bg-secondary);border-radius:var(--radius-lg);padding:24px;max-width:560px;margin:0 auto 40px;text-align:left;">
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:14px;">What's Tested:</h3>
+        <ul style="font-size:0.9375rem;color:var(--text-secondary);padding-left:20px;line-height:2.0;">
+          <li>🧩 <strong>Logical Reasoning</strong> — Patterns, sequences, critical thinking</li>
+          <li>📝 <strong>Word Recognition</strong> — Spelling, phonics, word awareness</li>
+          <li>🧠 <strong>Memory & Recall</strong> — Short-term and working memory</li>
+          <li>📖 <strong>Reading Comprehension</strong> — Understanding written passages</li>
+          <li>🎯 <strong>Focus & Attention</strong> — Attention to detail, concentration</li>
+        </ul>
+      </div>
+
+      <button onclick="startTest()" class="btn-primary-lg">Start Test →</button>
+    </div>
+  </div>
+
+  <!-- TEST CONTAINER -->
+  <div class="test-layout hidden" id="testContainer">
+    <!-- Progress Bar -->
+    <div class="test-progress-area">
+      <div class="test-meta">
+        <span id="questionNum" style="font-weight:700;">Question 1</span>
+        <span class="section-badge" id="sectionLabel">Logical Reasoning</span>
+        <span id="progressText" style="color:var(--text-muted);">1 / 20</span>
+        <div id="questionTimer" class="timer-display">⏱ 30s</div>
+      </div>
+      <div class="progress-bar-container">
+        <div class="progress-bar-fill" id="testProgressBar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Question Card -->
+    <div class="question-container" id="questionContainer">
+      <p style="color:var(--text-muted);">Loading question...</p>
+    </div>
+  </div>
+
+  <!-- RESULTS CONTAINER -->
+  <div class="results-container hidden" id="resultsContainer">
+    <!-- Built by JS -->
+  </div>
+
+  <script src="js/navbar.js"></script>
+  <script src="js/test.js"></script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Teaching Assistant – NeuroLearn</title>
+  <meta name="description" content="Ask any question and get simplified AI explanations tailored for students with dyslexia and ADHD.">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/assistant.css">
+</head>
+<body>
+  <div id="navbar-placeholder"></div>
+
+  <div class="assistant-layout">
+
+    <!-- ===== SIDEBAR ===== -->
+    <div class="assistant-sidebar">
+
+      <!-- Quick Topics -->
+      <div>
+        <h3>Quick Topics</h3>
+        <div class="topic-chips">
+          <button class="chip" onclick="askQuestion('Explain photosynthesis in very simple terms')">🌿 Photosynthesis</button>
+          <button class="chip" onclick="askQuestion('Explain Newton\'s laws of motion with simple examples')">🍎 Newton's Laws</button>
+          <button class="chip" onclick="askQuestion('How do I solve quadratic equations? Show step-by-step')">📐 Quadratic Equations</button>
+          <button class="chip" onclick="askQuestion('What is machine learning? Explain simply')">🤖 Machine Learning</button>
+          <button class="chip" onclick="askQuestion('How does the human heart work?')">❤️ Heart Function</button>
+          <button class="chip" onclick="askQuestion('What is World War 2? Give a simple explanation')">📚 World War II</button>
+          <button class="chip" onclick="askQuestion('Help me understand fractions and how to add them')">🔢 Fractions</button>
+          <button class="chip" onclick="askQuestion('What are the planets in our solar system?')">🪐 Solar System</button>
+        </div>
+      </div>
+
+      <!-- Explanation Mode -->
+      <div>
+        <h3>Explanation Mode</h3>
+        <div class="explain-modes">
+          <label class="mode-select">
+            <input type="radio" name="mode" value="normal" checked>
+            <div>
+              <strong style="font-size:0.875rem;">Normal</strong>
+              <p style="font-size:0.75rem;color:var(--text-muted);margin:0;">Clear, detailed answers</p>
+            </div>
+          </label>
+          <label class="mode-select">
+            <input type="radio" name="mode" value="simple">
+            <div>
+              <strong style="font-size:0.875rem;">Simple (Age 10)</strong>
+              <p style="font-size:0.75rem;color:var(--text-muted);margin:0;">Short sentences, simple words</p>
+            </div>
+          </label>
+          <label class="mode-select">
+            <input type="radio" name="mode" value="dyslexia">
+            <div>
+              <strong style="font-size:0.875rem;">SLD-Friendly</strong>
+              <p style="font-size:0.75rem;color:var(--text-muted);margin:0;">Bullets, bold keys, emojis</p>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Subjects -->
+      <div>
+        <h3>Subjects</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <span class="badge badge-blue">📐 Math</span>
+          <span class="badge badge-green">🔬 Science</span>
+          <span class="badge badge-orange">📜 History</span>
+          <span class="badge badge-purple">💻 Coding</span>
+          <span class="badge badge-blue">📚 English</span>
+          <span class="badge badge-green">🌍 Geography</span>
+        </div>
+      </div>
+
+      <!-- Clear Chat Button (prominent, in sidebar) -->
+      <button id="clearChat" class="clear-chat-btn" style="margin-top:auto;">
+        🗑️ Clear Chat
+      </button>
+    </div>
+
+    <!-- ===== CHAT AREA ===== -->
+    <div class="chat-container">
+
+      <!-- Chat Header -->
+      <div class="chat-header">
+        <div class="chat-header-info">
+          <div class="chat-avatar">🧠</div>
+          <div>
+            <h2>NeuroLearn AI</h2>
+            <p id="aiStatus">🟡 Connecting to Ollama...</p>
+          </div>
+        </div>
+        <div class="chat-actions">
+          <!-- Clear chat also in header for easy access -->
+          <button id="clearChatHeader" class="clear-chat-btn-sm" title="Clear chat"
+            onclick="document.getElementById('clearChat').click()">
+            🗑️ Clear
+          </button>
+          <button class="toggle-btn" id="dyslexiaFontBtn"
+            onclick="document.body.classList.toggle('dyslexia-font');this.classList.toggle('active')"
+            title="Dyslexia-friendly font">Aa</button>
+        </div>
+      </div>
+
+      <!-- Scroll to Bottom Button -->
+      <button id="scrollBottomBtn" class="scroll-bottom-btn" onclick="scrollToBottom()" title="Scroll to latest">
+        ↓
+      </button>
+
+      <!-- Messages -->
+      <div class="chat-messages" id="chatMessages">
+        <!-- Welcome message -->
+        <div class="message bot-message">
+          <div class="msg-avatar">🧠</div>
+          <div class="msg-content">
+            <div class="msg-bubble">
+              <p>Hi there! 👋 I'm your <strong>NeuroLearn AI Teaching Assistant</strong>.</p>
+              <p>I can help you with:</p>
+              <ul style="padding-left:20px;margin:8px 0;">
+                <li>📐 <strong>Math</strong> — step-by-step problem solving</li>
+                <li>🔬 <strong>Science</strong> — simple explanations of complex concepts</li>
+                <li>📚 <strong>Any subject</strong> — ask me anything!</li>
+                <li>🧠 <strong>Study tips</strong> — strategies for learning better</li>
+                <li>💡 <strong>Simple mode</strong> — explanations for any level</li>
+              </ul>
+              <p>What would you like to learn today? 😊</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input Area -->
+      <div class="chat-input-area">
+        <div class="input-extras">
+          <button class="feat-btn" id="voiceInputBtn" title="Voice input">🎤</button>
+        </div>
+        <textarea
+          id="chatInput"
+          placeholder="Ask me anything... e.g. 'Explain gravity simply' or 'How do I solve 2x+5=15?'"
+          rows="1"
+          onkeydown="handleChatKeydown(event)">
+        </textarea>
+        <button class="send-btn" onclick="sendMessage()" title="Send message" id="sendBtn">
+          ➤
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="js/navbar.js"></script>
+  <script src="js/ai_chat.js"></script>
+  <script>
+    // Scroll to bottom button visibility
+    const chatMessages = document.getElementById('chatMessages');
+    const scrollBtn = document.getElementById('scrollBottomBtn');
+
+    chatMessages?.addEventListener('scroll', () => {
+      const nearBottom = chatMessages.scrollHeight - chatMessages.scrollTop - chatMessages.clientHeight < 150;
+      if (scrollBtn) scrollBtn.style.display = nearBottom ? 'none' : 'flex';
+    });
+
+    function scrollToBottom() {
+      chatMessages?.scrollTo({ top: chatMessages.scrollHeight, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>

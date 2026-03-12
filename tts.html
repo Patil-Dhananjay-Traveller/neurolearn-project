@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Text to Speech – NeuroLearn</title>
+  <meta name="description" content="AI-powered text-to-speech reader with word highlighting, PDF support, and smart analysis for students with dyslexia and ADHD.">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/tts.css">
+  <!-- PDF.js for PDF reading -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+  <div id="navbar-placeholder"></div>
+
+  <div class="page-header" style="text-align:center;padding-bottom:8px;">
+    <span class="page-badge">🔊 Smart Reader</span>
+    <h1 class="page-title">Text to Speech</h1>
+    <p class="page-subtitle">Upload or paste text to listen with word-by-word highlighting, AI analysis, and question generation.</p>
+  </div>
+
+  <div class="tts-layout">
+    <!-- LEFT: INPUT PANEL -->
+    <div class="tts-input-panel">
+      <h2>📄 Load Your Content</h2>
+
+      <div class="tab-switcher">
+        <button class="tab active" data-tab="paste">✏️ Paste Text</button>
+        <button class="tab" data-tab="upload">📎 Upload File</button>
+      </div>
+
+      <!-- Paste Text Tab -->
+      <div class="tab-content active" id="paste">
+        <textarea id="textInput" placeholder="Paste your text here... The AI will read it aloud with word-by-word highlighting and help you understand it better.
+        
+💡 Try our sample text by clicking the 'Load Sample' button below!" rows="12"></textarea>
+        <button id="sampleTextBtn" class="btn-outline" style="margin-top:8px;font-size:0.8125rem;">
+          📝 Load Sample Text
+        </button>
+      </div>
+
+      <!-- Upload File Tab -->
+      <div class="tab-content" id="upload">
+        <div class="dropzone" id="dropzone">
+          <div class="dropzone-icon">📁</div>
+          <p style="font-weight:600;">Drag & drop your file here</p>
+          <p class="small">PDF, TXT files supported</p>
+          <input type="file" id="fileInput" accept=".pdf,.txt" hidden>
+          <button onclick="document.getElementById('fileInput').click()" class="btn-outline" style="margin-top:12px;">
+            Browse File
+          </button>
+        </div>
+        <div class="file-preview" id="filePreview" hidden>
+          <span id="fileName">No file</span>
+          <button id="removeFile" class="btn-danger-sm">✕ Remove</button>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="input-actions">
+        <button id="loadTextBtn" class="btn-primary">▶ Load Text</button>
+        <button id="clearBtn" class="btn-outline">🗑 Clear</button>
+      </div>
+
+      <!-- Quick Tips -->
+      <div style="background:var(--accent-soft);border-radius:var(--radius-md);padding:16px;margin-top:8px;">
+        <h4 style="font-size:0.875rem;font-weight:700;color:var(--accent);margin-bottom:8px;">💡 Quick Tips</h4>
+        <ul style="font-size:0.8125rem;color:var(--text-secondary);padding-left:16px;line-height:1.8;">
+          <li>Click any word to jump to that position</li>
+          <li>Double-click a word to see its definition</li>
+          <li>Use <strong>Aa</strong> button for dyslexia-friendly font</li>
+          <li>Use <strong>🎯</strong> button for distraction-free mode</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- RIGHT: READER PANEL -->
+    <div class="tts-reader-panel">
+
+      <!-- Reading Display -->
+      <div class="reading-display" id="readingDisplay">
+        <p id="displayText" class="reading-text" style="color:var(--text-secondary);">
+          Your text will appear here. Load some text and press ▶ Play to start reading with word highlighting.
+        </p>
+      </div>
+
+      <!-- Player Controls -->
+      <div class="player-controls">
+        <div class="controls-row">
+          <button id="backwardBtn" class="ctrl-btn" title="Backward 20 words">⏮</button>
+          <button id="playBtn" class="ctrl-btn play-btn" title="Play">▶</button>
+          <button id="pauseBtn" class="ctrl-btn play-btn" title="Pause" hidden>⏸</button>
+          <button id="stopBtn" class="ctrl-btn" title="Stop">⏹</button>
+          <button id="forwardBtn" class="ctrl-btn" title="Forward 20 words">⏭</button>
+        </div>
+
+        <div class="controls-row controls-settings">
+          <div class="speed-control">
+            <label>Speed: <span id="speedVal">1x</span></label>
+            <input type="range" id="speedSlider" min="0.5" max="2" step="0.25" value="1">
+          </div>
+          <div class="voice-select" style="display:flex;align-items:center;gap:8px;">
+            <label style="font-size:0.875rem;font-weight:500;color:var(--text-secondary);white-space:nowrap;">Voice:</label>
+            <select id="voiceSelect"></select>
+          </div>
+          <button id="dyslexiaFontBtn" class="toggle-btn" title="Dyslexia Font Mode">Aa</button>
+          <button id="focusModeBtn" class="toggle-btn" title="Focus Reading Mode">🎯</button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="reading-progress-wrap">
+          <div class="reading-progress-bar">
+            <div id="readingProgress"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Analyze Button -->
+      <button id="analyzeBtn" class="btn-accent btn-full" hidden>
+        🤖 Analyze with AI (Summary · Bullets · Keywords · Questions)
+      </button>
+
+      <!-- AI Analysis Panel -->
+      <div class="ai-analysis" id="aiAnalysis" hidden>
+        <div class="analysis-tabs">
+          <button class="atab active" data-atab="summary">📝 Summary</button>
+          <button class="atab" data-atab="bullets">• Bullets</button>
+          <button class="atab" data-atab="keywords">🔑 Keywords</button>
+          <button class="atab" data-atab="questions">❓ Questions</button>
+        </div>
+        <div class="analysis-content">
+          <div class="analysis-loader" id="analysisLoader" style="display:none;">
+            <div class="spinner"></div>
+            <p>AI is analyzing your text...</p>
+          </div>
+          <div id="analysisResult" class="analysis-result"></div>
+        </div>
+        <div class="analysis-actions">
+          <button id="speakAnalysis" class="btn-outline">🔊 Read Analysis</button>
+        </div>
+
+        <!-- Questions Section -->
+        <div class="questions-section" id="questionsSection" hidden>
+          <button id="generateQuestionsBtn" class="btn-primary">
+            ❓ Generate Practice Questions
+          </button>
+          <div id="questionsList" class="questions-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Focus Mode Exit Button -->
+  <button class="focus-exit" onclick="document.getElementById('focusModeBtn').click()">
+    ✕ Exit Focus Mode
+  </button>
+
+  <script src="js/navbar.js"></script>
+  <script>
+    // Set PDF.js worker
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+  </script>
+  <script src="js/tts.js"></script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up – NeuroLearn</title>
+  <meta name="description" content="Create your free NeuroLearn account. Get personalized AI learning support for dyslexia and ADHD.">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+  <div id="navbar-placeholder"></div>
+
+  <div class="auth-layout">
+    <!-- LEFT PANEL -->
+    <div class="auth-left">
+      <div class="auth-left-content">
+        <div class="auth-logo">
+          <div class="auth-logo-icon">🧠</div>
+          NeuroLearn
+        </div>
+        <h1>Start Your Journey to Better Learning</h1>
+        <p>Join thousands of students with dyslexia and ADHD who are unlocking their full potential with AI-powered learning tools.</p>
+        <div class="auth-features">
+          <div class="auth-feature">
+            <span style="font-size:1.25rem;">🔊</span>
+            <span>AI Text-to-Speech with dyslexia-friendly features</span>
+          </div>
+          <div class="auth-feature">
+            <span style="font-size:1.25rem;">🧪</span>
+            <span>Free SLD cognitive assessment test</span>
+          </div>
+          <div class="auth-feature">
+            <span style="font-size:1.25rem;">👨‍⚕️</span>
+            <span>Connect with certified SLD & ADHD specialists</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="auth-right">
+      <div class="auth-form-wrap">
+        <h2>Create Account</h2>
+        <p>It's free and takes 30 seconds!</p>
+
+        <form class="auth-form" id="signupForm" onsubmit="handleSignup(event)">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="signupName" placeholder="Your full name" required autocomplete="name">
+          </div>
+
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="signupEmail" placeholder="you@email.com" required autocomplete="email">
+          </div>
+
+          <div class="form-group">
+            <label>Password</label>
+            <div class="password-field">
+              <input type="password" id="signupPassword" placeholder="Create a password (min 6 chars)"
+                     required minlength="6" oninput="checkPasswordStrength(this.value)"
+                     autocomplete="new-password">
+              <button type="button" class="password-toggle" onclick="togglePassword('signupPassword', this)">👁</button>
+            </div>
+            <div class="strength-bar">
+              <div class="strength-fill" id="strengthFill"></div>
+            </div>
+            <p class="strength-text" id="strengthText">Enter a password</p>
+          </div>
+
+          <div class="form-group">
+            <label>Grade / Class (optional)</label>
+            <select id="signupGrade">
+              <option value="">Select your grade</option>
+              <option>Grade 1 – 5 (Primary)</option>
+              <option>Grade 6 – 8 (Middle)</option>
+              <option>Grade 9 – 10 (Secondary)</option>
+              <option>Grade 11 – 12 (Senior)</option>
+              <option>College / University</option>
+              <option>Adult Learner</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Learning Condition (optional)</label>
+            <select id="signupCondition">
+              <option value="">Prefer not to say</option>
+              <option>Dyslexia</option>
+              <option>ADHD</option>
+              <option>Both (Dyslexia + ADHD)</option>
+              <option>Dyscalculia</option>
+              <option>Not diagnosed, exploring</option>
+            </select>
+          </div>
+
+          <button type="submit" class="submit-btn" id="signupBtn">
+            <span id="signupBtnText">Create Free Account</span>
+          </button>
+        </form>
+
+        <p style="font-size:0.75rem;color:var(--text-muted);text-align:center;margin-top:14px;line-height:1.6;">
+          By signing up, you agree to use this platform responsibly. 
+          This is an educational tool, not a clinical or medical service.
+        </p>
+
+        <div class="auth-switch" style="margin-top:16px;">
+          Already have an account? <a href="login.html">Login</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/navbar.js"></script>
+  <script>
+    // Redirect if already logged in
+    if (AuthManager.isLoggedIn()) {
+      window.location.href = 'dashboard.html';
+    }
+
+    function handleSignup(e) {
+      e.preventDefault();
+      const name = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const password = document.getElementById('signupPassword').value;
+      const grade = document.getElementById('signupGrade').value;
+      const condition = document.getElementById('signupCondition').value;
+
+      if (!name || !email || password.length < 6) {
+        showToast('Please fill in all required fields.', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('signupBtn');
+      const btnText = document.getElementById('signupBtnText');
+      btn.disabled = true;
+      btnText.innerHTML = '<span class="spinner-sm"></span> Creating account...';
+
+      setTimeout(() => {
+        const result = AuthManager.signup(name, email, password, grade, condition);
+        if (result.success) {
+          showToast(`Welcome to NeuroLearn, ${name.split(' ')[0]}! 🎉`, 'success');
+          setTimeout(() => window.location.href = 'dashboard.html', 900);
+        } else {
+          showToast(result.error, 'error');
+          btn.disabled = false;
+          btnText.textContent = 'Create Free Account';
+        }
+      }, 1000);
+    }
+
+    function checkPasswordStrength(pwd) {
+      const fill = document.getElementById('strengthFill');
+      const text = document.getElementById('strengthText');
+      let strength = 0;
+      if (pwd.length >= 6) strength++;
+      if (pwd.length >= 10) strength++;
+      if (/[A-Z]/.test(pwd)) strength++;
+      if (/[0-9]/.test(pwd)) strength++;
+      if (/[^A-Za-z0-9]/.test(pwd)) strength++;
+
+      const colors = ['', '#FF3B30', '#FF9500', '#FFD60A', '#34C759', '#007AFF'];
+      const labels = ['', 'Very Weak', 'Weak', 'Fair', 'Strong', 'Very Strong'];
+      fill.style.width = (strength * 20) + '%';
+      fill.style.background = colors[strength] || '#D2D2D7';
+      text.textContent = labels[strength] || 'Enter a password';
+      text.style.color = colors[strength] || 'var(--text-muted)';
+    }
+
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      btn.textContent = isHidden ? '🙈' : '👁';
+    }
+  </script>
+</body>
+</html>
